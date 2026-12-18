@@ -1,0 +1,7 @@
+{
+  "application": "Rolly TV",
+  "section": "main",
+  "revision": 44,
+  "apiBase": "SET_IN_DEPLOYMENT_CONFIG",
+  "notes": "No private credentials belong in this public file."
+}

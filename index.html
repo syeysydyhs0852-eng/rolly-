@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a0a0a"><meta name="description" content="Rolly TV — Index"><title>Index | Rolly TV</title><style>
+:root{--bg:#0a0a0a;--panel:#141414;--panel2:#1a1a1a;--gold:#ffc107;--white:#fff;--muted:#8a8a8a;--line:#2a2a2a}
+*{box-sizing:border-box}html{background:var(--bg);scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--white);font:15px Inter,Poppins,system-ui,sans-serif;min-height:100vh;padding-bottom:92px}
+a{color:inherit;text-decoration:none}.top{height:62px;max-width:1100px;margin:auto;padding:0 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1d1d1d}.brand{font-weight:900;letter-spacing:1px;font-size:20px}.brand span{color:var(--gold)}nav a{margin-left:14px;color:#bbb}.tag,.eyebrow{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:1.5px}
+main{max-width:1000px;margin:0 auto;padding:18px}.hero{padding:48px 24px;margin:16px 0 24px;border:1px solid #30250b;border-radius:20px;background:linear-gradient(135deg,#17130a,#111 65%)}.hero h1{font-size:clamp(30px,7vw,52px);line-height:1.05;margin:10px 0}.hero p{color:#bbb;max-width:620px;line-height:1.65}.compact{padding:28px 22px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.gold,.dark,button{border:0;border-radius:12px;padding:13px 18px;font-weight:800;cursor:pointer}.gold{background:linear-gradient(135deg,#ffd700,#ffa500);color:#111}.dark,button.dark{background:#242424;color:#fff;border:1px solid #383838}.panel,.notice,.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}.notice{color:#bbb;line-height:1.55}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.movie{background:var(--panel);border-radius:14px;overflow:hidden}.movie img{width:100%;aspect-ratio:2/3;object-fit:cover;background:#222}.movie div{padding:10px}.movie small,small{color:var(--muted)}h2{font-size:19px}.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,430px);height:70px;background:#101010f5;border-top:1px solid #292929;border-radius:20px 20px 0 0;display:flex;justify-content:space-around;align-items:center;z-index:5}.bottom a{display:flex;flex-direction:column;align-items:center;color:var(--gold);font-size:19px}.bottom small{font-size:10px;color:#aaa}.panel label{display:block;color:#bbb;font-size:13px;margin:12px 0}.panel input,.panel textarea,.panel select{display:block;width:100%;margin-top:7px;background:#1a1a1a;color:white;border:1px solid #393939;border-radius:10px;padding:13px;font:inherit}.two,.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.stats{grid-template-columns:repeat(3,1fr)}.stats b{display:block;font-size:22px}pre{white-space:pre-wrap;overflow:auto;background:#080808;color:#00e58a;padding:16px;border-radius:12px}@media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:480px){main{padding:12px}.hero{padding:30px 18px}.stats{grid-template-columns:1fr 1fr}}
+</style><script>window.ROLLY_CONFIG=window.ROLLY_CONFIG||{API_BASE:'',PUBLIC_KEY:''};</script></head><body>
+<header class="top"><a class="brand" href="index.html">ROLLY<span>•</span> TV</a><a href="search.html">Search</a></header>
+<main>
+<section class="hero"><p class="eyebrow">PREMIUM ENTERTAINMENT</p><h1>Watch Premium Films</h1><p>Discover movies, save your favourites and watch across your devices.</p><div class="actions"><a class="gold" href="premium.html">Explore Premium</a><a class="dark" href="search.html">Browse movies</a></div></section>
+<section><h2>Index <small>from Rolly</small></h2><div id="status" class="notice">Connect Supabase and the Rolly API to load your live catalogue.</div><div id="movies" class="grid"></div></section>
+</main>
+<nav class="bottom"><a href="home.html">⌂<small>Home</small></a><a href="premium.html">♛<small>Premium</small></a><a href="my-rolly.html">◎<small>My Rolly</small></a><a href="search.html">⌕<small>Search</small></a></nav><script>
+const $=s=>document.querySelector(s);
+const statusEl=$('#status');
+async function loadMovies(){
+ try{
+  const cfg=window.ROLLY_CONFIG||{};
+  if(!cfg.API_BASE){return}
+  const r=await fetch(cfg.API_BASE+'/movies',{headers:{'Authorization':'Bearer '+(cfg.PUBLIC_KEY||'')}});
+  if(!r.ok)throw new Error('API returned '+r.status);
+  const data=await r.json(); const list=data.data||data.movies||[];
+  const root=$('#movies'); if(root)root.innerHTML=list.map(m=>`<article class="movie"><img loading="lazy" src="${escapeHtml(m.poster_url||'')}" alt=""><div><b>${escapeHtml(m.title||'Untitled')}</b><br><small>${escapeHtml(m.quality||'HD')} · ${escapeHtml(m.access||'free')}</small></div></article>`).join('');
+  if(statusEl)statusEl.textContent=`Loaded ${list.length} published movies.`;
+ }catch(e){if(statusEl)statusEl.textContent='Could not load catalogue: '+e.message}
+}
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+loadMovies();
+const form=$('#movieForm');
+if(form)form.addEventListener('submit',async e=>{e.preventDefault();if(statusEl)statusEl.textContent='Publishing requires the authenticated Supabase Edge Function and configured Cloudinary upload preset. See DEPLOYMENT.md.'});
+const draft=$('#draft');if(draft)draft.onclick=()=>{if(statusEl)statusEl.textContent='Draft form prepared. Connect the secured draft endpoint to persist drafts.'};
+const logout=$('#logout');if(logout)logout.onclick=()=>{sessionStorage.removeItem('rolly_admin_session');location.href='login.html'};
+</script></body></html>
